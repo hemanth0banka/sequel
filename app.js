@@ -1,37 +1,26 @@
 const express = require("express")
-const app = express();
-const sequelize = require("./util/db.js")
-const home = require("./model/home.js")
-const port = 2002;
-console.log(`SERVER IS RUNNING ......................................`)
+const app = express()
+const userroute = require("./routes/user.js")
+const busroute = require("./routes/bus.js")
+const sequelize = require("./utill/db.js")
+const port = 2003
 
+console.log(`Server is Running...`)
 app.use(express.json())
+app.use(express.static("./public"))
+
 app.get("/",(req,res)=>{
-    (async ()=>{
-        try{
-            let data = await home.findAll()
-            res.status(200).send(data)
-        }catch(e){
-            res.status(500).send(e)
-        }
-    })()
+    res.status(200).send(`<h1> Welcome to Home Page... </h1>`)
 })
-app.post("/",(req,res)=>{
-    (async ()=>{
-        try{
-            let nam = req.body.name
-            let data = await home.create({
-                name : nam
-            })
-            res.status(201).send(`created`)
-        }catch(e){
-            res.status(500).send(e)
-        }
-    })()
+
+app.use("/users",userroute)
+app.use("/buses",busroute)
+
+app.use((req,res)=>{
+    res.status(404).send(`<h1>Page Not Found...</h1>`)
 })
 
 sequelize.sync({force:true}).then(
-    app.listen(port,()=>{
-    console.log(`litening at http://localhost:${port}/`)
-})
-).catch(e=>console.log(e))
+app.listen(port,()=>{
+    console.log(`listening at http://localhost:${port}/`)
+})).catch(e=>console.log(e))
